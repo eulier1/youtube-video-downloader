@@ -1,0 +1,78 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ydl"
+dynamic = ["version"]
+description = "Local YouTube archiver for media you have the rights to keep."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+authors = [{ name = "The ydl authors" }]
+keywords = ["youtube", "yt-dlp", "cli", "archive"]
+classifiers = [
+  "Environment :: Console",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Typing :: Typed",
+]
+dependencies = [
+  "brotli>=1.1.0",
+  "certifi>=2025.1.31",
+  "pycryptodomex>=3.21.0",
+  "requests>=2.32.3",
+  "urllib3>=2.2.3,<3",
+  "websockets>=13",
+  "yt-dlp>=2025.10.22",
+  "yt-dlp-ejs>=0.3.0",
+]
+
+[project.optional-dependencies]
+dev = ["mypy>=1.13", "pytest>=8.3", "ruff>=0.8"]
+
+[project.scripts]
+ydl = "ydl.cli:main"
+
+[project.urls]
+Documentation = "https://github.com/yt-dlp/yt-dlp/blob/master/README.md"
+Issues = "https://github.com/yt-dlp/yt-dlp/issues"
+
+[dependency-groups]
+dev = ["mypy>=1.13", "pytest>=8.3", "ruff>=0.8"]
+
+[tool.hatch.version]
+path = "src/ydl/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ydl"]
+
+[tool.hatch.build.targets.wheel.sources]
+"src" = ""
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+mypy_path = "src"
+packages = ["ydl"]
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["yt_dlp", "yt_dlp.*"]
+ignore_missing_imports = true

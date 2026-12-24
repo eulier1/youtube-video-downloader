@@ -1,4 +1,5 @@
 from collections.abc import Sequence
+from importlib.metadata import entry_points
 from pathlib import Path
 
 import pytest
@@ -51,6 +52,11 @@ def test_tool_bin_dir_follows_uv_precedence(tmp_path: Path) -> None:
         )
         == tmp_path / "custom"
     )
+
+
+def test_console_script_points_at_the_cli() -> None:
+    matches = [item for item in entry_points(group="console_scripts") if item.name == "ydl"]
+    assert [item.value for item in matches] == ["ydl.cli:main"]
 
 
 def test_tool_install_argv_is_a_fixed_editable_install(tmp_path: Path) -> None:

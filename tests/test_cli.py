@@ -1,5 +1,7 @@
 import ydl.downloader as downloader
 from ydl.cli import main
+from ydl.command import CommandDiagnosis, CommandVisibility
+from ydl.doctor import DoctorReport
 from ydl.downloader import DownloadReport
 
 EXAMPLE = "https://www.youtube.com/watch?v=Nc6KKSv_Ljc&list=PLacuG5pysFbDQU8kKxbUh4K5c1iL5_k7k"
@@ -71,3 +73,29 @@ def test_foreign_host_exits_1() -> None:
 
 def test_items_rejected_on_a_video() -> None:
     assert main(["download", "--items", "1:2", VIDEO]) == 1
+
+
+def test_doctor_prints_the_shell_command_status(monkeypatch, capsys) -> None:
+    monkeypatch.setattr("ydl.cli.collect_report", lambda which=None: _ready_report())
+    monkeypatch.setattr(
+        "ydl.cli._command_diagnosis",
+        lambda: CommandDiagnosis(
+            visibility=CommandVisibility.VENV_ONLY,
+            location=None,
+            message="zsh reports 'command not found: ydl'",
+        ),
+    )
+
+    assert main(["doctor"]) == 0
+    assert "command: zsh reports 'command not found: ydl'" in capsys.readouterr().out
+
+
+def _ready_report() -> DoctorReport:
+    return DoctorReport(
+        python="3.14.0",
+        yt_dlp="2026.12.12",
+        yt_dlp_ejs="0.9.0",
+        ffmpeg="/usr/bin/ffmpeg",
+        ffprobe="/usr/bin/ffprobe",
+        js_runtimes={"deno": "/usr/bin/deno", "node": None, "quickjs": None, "bun": None},
+    )

@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
 from typing import Never
 
 import ydl.downloader as downloader
 from ydl import __version__
+from ydl.command import CommandDiagnosis, diagnose, source_checkout
 from ydl.config import resolve_settings
 from ydl.doctor import collect_report, format_report
 from ydl.downloader import DownloadRequest, FormatRow, InfoResult
@@ -61,7 +63,10 @@ def build_parser() -> argparse.ArgumentParser:
     formats.add_argument("--cookies", type=Path)
     formats.set_defaults(handler=_cmd_formats)
 
-    doctor = commands.add_parser("doctor", help="Check Python, yt-dlp, ffmpeg, and a JS runtime.")
+    doctor = commands.add_parser(
+        "doctor",
+        help="Check Python, yt-dlp, ffmpeg, a JS runtime, and the ydl command.",
+    )
     doctor.set_defaults(handler=_cmd_doctor)
     return parser
 
@@ -119,7 +124,16 @@ def _cmd_formats(args: argparse.Namespace) -> int:
 def _cmd_doctor(_args: argparse.Namespace) -> int:
     report = collect_report()
     print(format_report(report))
+    print(f"command: {_command_diagnosis().message}")
     return 2 if report.download_missing() else 0
+
+
+def _command_diagnosis() -> CommandDiagnosis:
+    try:
+        root: Path | None = source_checkout()
+    except UserError:
+        root = None
+    return diagnose(os.environ.get("PATH", ""), project_root=root)
 
 
 def _request(

@@ -82,6 +82,14 @@ def test_user_bin_on_path_is_visible(tmp_path: Path) -> None:
     assert diagnosis.message == f"ydl is on PATH at {script}"
 
 
+def test_unknown_checkout_does_not_invent_a_virtualenv() -> None:
+    diagnosis = diagnose("", project_root=None)
+
+    assert diagnosis.visibility is CommandVisibility.MISSING
+    assert diagnosis.location is None
+    assert "command not found: ydl" in diagnosis.message
+
+
 def test_missing_without_a_virtualenv_script_names_the_installer(tmp_path: Path) -> None:
     diagnosis = diagnose("", project_root=tmp_path / "checkout")
 

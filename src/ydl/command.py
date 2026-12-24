@@ -43,7 +43,7 @@ def find_on_path(path_env: str, name: str = COMMAND_NAME) -> Path | None:
 def diagnose(
     path_env: str,
     *,
-    project_root: Path,
+    project_root: Path | None,
     name: str = COMMAND_NAME,
 ) -> CommandDiagnosis:
     """Explain a `command not found` result for the console script.
@@ -51,11 +51,16 @@ def diagnose(
     `uv sync` writes the script into `.venv/bin`. A login shell does not search
     that directory. `uv run` hides the gap by putting the virtualenv on PATH
     for one process, so this classifies that hit as virtualenv-only.
+    `project_root` is None when this copy is not a source checkout.
     """
 
     found = find_on_path(path_env, name)
-    venv_script = project_root / ".venv" / "bin" / name
-    if found is not None and _is_project_venv_script(found, project_root):
+    venv_script = None if project_root is None else project_root / ".venv" / "bin" / name
+    if (
+        found is not None
+        and project_root is not None
+        and _is_project_venv_script(found, project_root)
+    ):
         return CommandDiagnosis(
             visibility=CommandVisibility.VENV_ONLY,
             location=found,
@@ -71,7 +76,7 @@ def diagnose(
             location=found,
             message=f"{name} is on PATH at {found}",
         )
-    if venv_script.is_file():
+    if venv_script is not None and venv_script.is_file():
         return CommandDiagnosis(
             visibility=CommandVisibility.MISSING,
             location=venv_script,

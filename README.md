@@ -17,12 +17,18 @@ ydl download --playlist --items 1:5 \
 
 Python 3.11 or newer. ffmpeg, ffprobe, and a JavaScript runtime (Deno preferred) have to be on `PATH`. yt-dlp uses ffmpeg to merge video and audio, and Deno (or Node, QuickJS, or Bun) to run YouTube's player scripts.
 
+`uv sync` installs the `ydl` console script in `.venv/bin`. A login shell does not search that directory, so zsh reports `command not found: ydl`. `uv run ydl` hides this: it puts the virtualenv on `PATH` for one process.
+
+Install the command into [uv's executable directory](https://docs.astral.sh/uv/reference/storage/) (`~/.local/bin`, or `UV_TOOL_BIN_DIR` / `XDG_BIN_HOME` when those are set). uv's installer puts that directory on `PATH`:
+
 ```bash
-uv sync --extra dev
-uv run ydl doctor
+uv run python -m ydl.install
+ydl doctor
 ```
 
-`ydl doctor` exits 2 while ffmpeg, ffprobe, yt-dlp, yt-dlp-ejs, or a JS runtime is missing.
+That runs `uv tool install --editable --force` on this checkout, so later edits apply without another install. The installer stops when that executable directory is not on `PATH`.
+
+`ydl doctor` exits 2 while ffmpeg, ffprobe, yt-dlp, yt-dlp-ejs, or a JS runtime is missing. It also prints whether a login shell can run `ydl`. A missing ffmpeg binary is a different failure: the shell never starts Python.
 
 ## Commands
 
